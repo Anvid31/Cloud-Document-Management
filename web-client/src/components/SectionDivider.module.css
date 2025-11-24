@@ -1,0 +1,263 @@
+@keyframes waveDivider {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes diamondRotate {
+  0%, 100% {
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    transform: rotate(45deg) scale(1.2);
+  }
+}
+
+.dividerWrapper {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  margin: 48px 0;
+}
+
+/* Wave Divider */
+.divider {
+  width: 200%;
+  height: 60px;
+  display: block;
+}
+
+.divider.animated {
+  animation: waveDivider 10s linear infinite;
+}
+
+.divider path {
+  transition: fill 0.3s ease;
+}
+
+/* Colors */
+.primary {
+  fill: rgba(102, 126, 234, 0.15);
+}
+
+.secondary {
+  fill: rgba(118, 75, 162, 0.15);
+}
+
+.accent {
+  fill: rgba(79, 172, 254, 0.15);
+}
+
+/* Dots Divider */
+.dotsContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+.dot.primary {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+}
+
+.dot.secondary {
+  background: linear-gradient(135deg, #764ba2, #f093fb);
+  box-shadow: 0 0 10px rgba(118, 75, 162, 0.5);
+}
+
+.dot.accent {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  box-shadow: 0 0 10px rgba(79, 172, 254, 0.5);
+}
+
+/* Gradient Bar */
+.gradientBar {
+  height: 4px;
+  width: 100%;
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.gradientBar.primary .gradientInner {
+  background: linear-gradient(
+    90deg,
+    #667eea 0%,
+    #764ba2 25%,
+    #f093fb 50%,
+    #764ba2 75%,
+    #667eea 100%
+  );
+}
+
+.gradientBar.secondary .gradientInner {
+  background: linear-gradient(
+    90deg,
+    #764ba2 0%,
+    #f093fb 25%,
+    #ffd89b 50%,
+    #f093fb 75%,
+    #764ba2 100%
+  );
+}
+
+.gradientBar.accent .gradientInner {
+  background: linear-gradient(
+    90deg,
+    #4facfe 0%,
+    #00f2fe 25%,
+    #43e97b 50%,
+    #00f2fe 75%,
+    #4facfe 100%
+  );
+}
+
+.gradientInner {
+  height: 100%;
+  width: 100%;
+  background-size: 200% 200%;
+}
+
+.gradientBar.animated .gradientInner {
+  animation: gradientFlow 4s ease infinite;
+}
+
+/* Geometric Divider */
+.geometricContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  padding: 32px 0;
+}
+
+.diamond {
+  width: 16px;
+  height: 16px;
+  transform: rotate(45deg);
+  position: relative;
+}
+
+.diamond::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  background: inherit;
+  filter: blur(8px);
+  opacity: 0.5;
+  z-index: -1;
+}
+
+.diamond.primary {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.diamond.secondary {
+  background: linear-gradient(135deg, #764ba2, #f093fb);
+}
+
+.diamond.accent {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+}
+
+.geometricContainer.animated .diamond {
+  animation: diamondRotate 3s ease-in-out infinite;
+}
+
+.geometricContainer.animated .diamond:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.geometricContainer.animated .diamond:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.geometricContainer.animated .diamond:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.geometricContainer.animated .diamond:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.geometricContainer.animated .diamond:nth-child(5) {
+  animation-delay: 0.8s;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .dividerWrapper {
+    margin: 32px 0;
+  }
+  
+  .divider {
+    height: 40px;
+  }
+  
+  .dotsContainer {
+    gap: 12px;
+    padding: 16px 0;
+  }
+  
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .geometricContainer {
+    gap: 20px;
+    padding: 20px 0;
+  }
+  
+  .diamond {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* Reducir animaciones para usuarios con preferencia */
+@media (prefers-reduced-motion: reduce) {
+  .divider.animated,
+  .dot,
+  .gradientBar.animated .gradientInner,
+  .geometricContainer.animated .diamond {
+    animation: none;
+  }
+}

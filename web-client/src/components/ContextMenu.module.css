@@ -1,0 +1,64 @@
+.contextMenu {
+    position: fixed;
+    background: var(--bg-primary);
+    border-radius: 8px;
+    box-shadow: var(--shadow-xl), 0 0 0 1px var(--border-color);
+    padding: 6px 0;
+    min-width: 220px;
+    z-index: 10000;
+    animation: fadeInMenu 0.15s ease-out;
+    border: 1px solid var(--border-color);
+}
+
+@keyframes fadeInMenu {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.menuOption {
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-primary);
+    transition: background-color 0.15s ease;
+    text-align: left;
+}
+
+.menuOption:hover {
+    background-color: var(--bg-tertiary);
+}
+
+.menuOption:active {
+    background-color: var(--bg-hover);
+}
+
+.icon {
+    font-size: 16px;
+    width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.label {
+    flex: 1;
+    font-weight: 500;
+}
+
+.divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 6px 0;
+}

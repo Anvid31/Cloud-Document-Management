@@ -1,0 +1,153 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:5.0
+    container_name: document-management-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=document_management
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - document-management-network
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    container_name: auth-service
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/document_management
+      - JWT_SECRET=${JWT_SECRET:-default_secret_change_in_production}
+      - JWT_EXPIRES_IN=24h
+      # OAuth - Google
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_CALLBACK_URL=${GOOGLE_CALLBACK_URL:-http://localhost:3001/api/auth/google/callback}
+      # OAuth - GitHub
+      - GITHUB_CLIENT_ID=${GITHUB_CLIENT_ID}
+      - GITHUB_CLIENT_SECRET=${GITHUB_CLIENT_SECRET}
+      - GITHUB_CALLBACK_URL=${GITHUB_CALLBACK_URL:-http://localhost:3001/api/auth/github/callback}
+      # Frontend URL
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3004}
+    depends_on:
+      - mongodb
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  document-service:
+    build:
+      context: ./services/document-service
+    container_name: document-service
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/document_management
+      - JWT_SECRET=${JWT_SECRET:-default_secret_change_in_production}
+    depends_on:
+      - mongodb
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  storage-service:
+    build:
+      context: ./services/storage-service
+    container_name: storage-service
+    ports:
+      - "3003:3000"
+    environment:
+      - NODE_ENV=production
+      - UPLOAD_DIR=/app/uploads
+      - MAX_FILE_SIZE=10485760
+    volumes:
+      - storage_uploads:/app/uploads
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - document-service
+      - storage-service
+    environment:
+      - NODE_ENV=production
+      - AUTH_SERVICE_URL=http://auth-service:3000
+      - DOCUMENT_SERVICE_URL=http://document-service:3000
+      - STORAGE_SERVICE_URL=http://storage-service:3000
+      - JWT_SECRET=${JWT_SECRET:-default_secret_change_in_production}
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  web-client:
+    build:
+      context: ./web-client
+    container_name: web-client
+    ports:
+      - "3004:80"
+    environment:
+      - NODE_ENV=production
+      - REACT_APP_API_BASE_URL=http://localhost:3000
+    depends_on:
+      - api-gateway
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  # Ollama - LLM Engine
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+  # AI Service - LangChain + Ollama
+  ai-service:
+    build:
+      context: ./services/ai-service
+    container_name: ai-service
+    ports:
+      - "3005:3005"
+    environment:
+      - NODE_ENV=production
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - PORT=3005
+    depends_on:
+      - ollama
+    networks:
+      - document-management-network
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+  storage_uploads:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  document-management-network:
+    driver: bridge
